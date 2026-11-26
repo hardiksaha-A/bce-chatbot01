@@ -1,0 +1,56 @@
+# Publishes the chatbot to GitHub Pages every time you push to main.
+# Put this file in your repo at:  .github/workflows/build.yaml
+# One-time setup: repo Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Build the site folder
+        run: |
+          mkdir _site
+          # Chatbot files at the repo root
+          for f in index.html bce_chatbot.html data.js notice.js live.js engine.js sw.js; do
+            [ -f "$f" ] && cp "$f" _site/
+          done
+          [ -d lib ] && cp -r lib _site/lib
+          # Chatbot files inside a "chatbot" folder (if you uploaded the folder itself)
+          if [ -d chatbot ]; then cp -r chatbot/. _site/; fi
+          # Make sure the home page exists
+          if [ ! -f _site/index.html ] && [ -f _site/bce_chatbot.html ]; then
+            cp _site/bce_chatbot.html _site/index.html
+          fi
+          ls -R _site
+
+      - name: Set up Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v4
