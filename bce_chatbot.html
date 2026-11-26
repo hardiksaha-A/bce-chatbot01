@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BCE Patna AI Assistant v5</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 14L10 25L32 36L54 25L32 14Z' fill='%23ffffff'/%3E%3Cpath d='M19 30V41C19 45 24.8 48.5 32 48.5C39.2 48.5 45 45 45 41V30' stroke='%23ffffff' stroke-width='3.5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M51 27V40' stroke='%23bae6fd' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='51' cy='43' r='3.5' fill='%234ade80'/%3E%3Cpath d='M32 20L33.5 23.5L37 25L33.5 26.5L32 30L30.5 26.5L27 25L30.5 23.5Z' fill='%230284c7'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --surface-hover: #273549;
+      --border: #263248;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --user-bg: linear-gradient(135deg, #2563eb, #1d4ed8);
+      --user-text: #ffffff;
+      --bot-bg: #162033;
+      --success: #4ade80;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --pdf-bg: rgba(248, 113, 113, 0.14);
+      --pdf-text: #fca5a5;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-hover: #e2e8f0;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #0284c7;
+      --accent-strong: #0369a1;
+      --accent-soft: rgba(2, 132, 199, 0.1);
+      --user-bg: linear-gradient(135deg, #2563eb, #1d4ed8);
+      --user-text: #ffffff;
+      --bot-bg: #ffffff;
+      --success: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --pdf-bg: rgba(220, 38, 38, 0.1);
+      --pdf-text: #b91c1c;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body {
+      background: var(--bg); color: var(--text); height: 100dvh;
+      display: flex; flex-direction: column; overflow: hidden; transition: background 0.2s, color 0.2s;
+    }
+
+    header {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 10px 16px; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .avatar {
+      width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+    .brand-info { min-width: 0; }
+    .brand-info h1 { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .status-line { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); display: inline-block; flex-shrink: 0; }
+    body.is-offline .dot { background: var(--warn); }
+
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .icon-btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 10px; border-radius: 9px; font-size: 12px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s;
+    }
+    .icon-btn:hover { background: var(--surface-hover); border-color: var(--accent); }
+    .icon-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .icon-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .btn-label { display: inline; }
+
+    .ml-bar {
+      background: var(--surface-2); border-bottom: 1px solid var(--border);
+      padding: 6px 16px; display: none; justify-content: center; gap: 10px; flex-wrap: wrap; font-size: 11.5px;
+    }
+    body.demo-mode .ml-bar { display: flex; }
+    .ml-pill { color: var(--text-muted); }
+    .ml-pill strong { color: var(--success); font-weight: 700; }
+
+    .chat-wrap {
+      flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 860px;
+      margin: 0 auto; overflow: hidden; position: relative;
+    }
+
+    .messages {
+      flex: 1; overflow-y: auto; padding: 18px 16px 14px; display: flex;
+      flex-direction: column; gap: 14px; scroll-behavior: smooth;
+    }
+    .messages::-webkit-scrollbar { width: 6px; }
+    .messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 6px; }
+
+    .welcome-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 20px; box-shadow: var(--shadow); animation: fadeUp 0.25s ease;
+    }
+    .welcome-card h2 { font-size: 18px; margin-bottom: 6px; }
+    .welcome-card p { font-size: 13.5px; color: var(--text-muted); line-height: 1.5; margin-bottom: 14px; }
+    .starter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+    .starter-card {
+      text-align: left; background: var(--surface-2); border: 1px solid var(--border);
+      padding: 10px 12px; border-radius: 12px; cursor: pointer; transition: all 0.15s; color: var(--text);
+    }
+    .starter-card:hover { border-color: var(--accent); transform: translateY(-1px); background: var(--surface-hover); }
+    .starter-title { font-size: 13px; font-weight: 600; display: block; margin-bottom: 2px; }
+    .starter-sub { font-size: 11.5px; color: var(--text-muted); display: block; }
+
+    .msg-row { display: flex; flex-direction: column; max-width: 88%; animation: fadeUp 0.2s ease; }
+    .msg-row.user { align-self: flex-end; align-items: flex-end; }
+    .msg-row.bot { align-self: flex-start; align-items: flex-start; }
+
+    .bubble {
+      padding: 12px 15px; border-radius: 16px; line-height: 1.55; font-size: 14.5px;
+      word-wrap: break-word; white-space: pre-wrap;
+    }
+    .user .bubble {
+      background: var(--user-bg); color: var(--user-text); border-bottom-right-radius: 4px;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+    }
+    .bot .bubble {
+      background: var(--bot-bg); color: var(--text); border: 1px solid var(--border);
+      border-bottom-left-radius: 4px; box-shadow: var(--shadow);
+    }
+    .correction-note {
+      font-size: 11.5px; color: var(--accent); margin-bottom: 6px;
+      padding-bottom: 5px; border-bottom: 1px dashed var(--border); font-style: italic;
+    }
+    .source-tag {
+      display: inline-block; font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.4px; padding: 2px 7px; border-radius: 6px; margin-bottom: 7px;
+      background: var(--accent-soft); color: var(--accent);
+    }
+    .source-tag.pdf-rag { background: var(--pdf-bg); color: var(--pdf-text); }
+    .source-tag.faculty { background: rgba(74, 222, 128, 0.15); color: var(--success); }
+
+    .links-wrap {
+      display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px;
+      padding-top: 10px; border-top: 1px solid var(--border);
+    }
+    .link-card {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 11px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      transition: all 0.15s; cursor: pointer;
+    }
+    .link-card:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .link-card svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .link-badge {
+      font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px;
+      text-transform: uppercase; letter-spacing: 0.3px;
+    }
+    .link-badge.pdf { background: var(--pdf-bg); color: var(--pdf-text); }
+    .link-badge.web { background: var(--accent-soft); color: var(--accent); }
+    .link-badge.search { background: rgba(74, 222, 128, 0.16); color: var(--success); }
+
+    body.is-offline .link-card { opacity: 0.55; border-style: dashed; }
+    body.is-offline .link-card::after { content: " (Offline)"; font-size: 10px; color: var(--warn); font-weight: 500; }
+
+    .msg-footer {
+      display: flex; align-items: center; gap: 8px; margin-top: 5px; padding: 0 4px;
+      font-size: 11px; color: var(--text-muted); flex-wrap: wrap;
+    }
+    .ml-meta { display: none; color: var(--accent); font-weight: 500; }
+    body.demo-mode .ml-meta { display: inline; }
+
+    .mini-action {
+      background: transparent; border: none; color: var(--text-muted); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 3px; font-size: 11px; padding: 2px 5px; border-radius: 6px;
+    }
+    .mini-action:hover { background: var(--surface-hover); color: var(--text); }
+    .mini-action svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+    .followup-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .followup-chip {
+      background: var(--surface); color: var(--accent); border: 1px solid var(--border);
+      padding: 6px 11px; border-radius: 16px; font-size: 12px; font-weight: 500;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .followup-chip:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+    .typing { display: inline-flex; gap: 4px; align-items: center; padding: 4px 2px; }
+    .typing span {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted);
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+    .typing span:nth-child(2) { animation-delay: 0.15s; }
+    .typing span:nth-child(3) { animation-delay: 0.3s; }
+
+    .composer-area {
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 8px 14px 14px;
+    }
+    .quick-strip {
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 9px; scrollbar-width: none;
+    }
+    .quick-strip::-webkit-scrollbar { display: none; }
+    .quick-pill {
+      white-space: nowrap; background: var(--surface-2); color: var(--text-muted);
+      border: 1px solid var(--border); padding: 5px 11px; border-radius: 16px;
+      font-size: 12px; cursor: pointer; transition: all 0.15s;
+    }
+    .quick-pill:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+
+    .input-box {
+      display: flex; align-items: center; gap: 8px; background: var(--surface-2);
+      border: 1.5px solid var(--border); border-radius: 14px; padding: 6px 8px 6px 14px;
+      transition: border-color 0.15s;
+    }
+    .input-box:focus-within { border-color: var(--accent); }
+    .input-box input {
+      flex: 1; background: transparent; border: none; color: var(--text);
+      font-size: 15px; outline: none; min-width: 0; padding: 6px 0;
+    }
+    .input-box input::placeholder { color: var(--text-muted); }
+
+    .circle-btn {
+      width: 38px; height: 38px; border-radius: 10px; border: none; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s;
+    }
+    .mic-btn { background: transparent; color: var(--text-muted); }
+    .mic-btn:hover { background: var(--surface-hover); color: var(--text); }
+    .mic-btn.listening { background: rgba(248, 113, 113, 0.2); color: var(--danger); animation: pulse 1s infinite; }
+    .send-btn { background: var(--accent); color: #ffffff; }
+    .send-btn:hover { background: var(--accent-strong); }
+    .circle-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 40;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      position: fixed; top: 0; right: 0; height: 100dvh; width: 410px; max-width: 94vw;
+      background: var(--surface); border-left: 1px solid var(--border); z-index: 50;
+      transform: translateX(100%); transition: transform 0.25s ease;
+      display: flex; flex-direction: column; box-shadow: -10px 0 30px rgba(0, 0, 0, 0.35);
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head {
+      padding: 16px 18px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .drawer-head h2 { font-size: 16px; color: var(--accent); }
+    .drawer-tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+    .drawer-tab {
+      flex: 1; padding: 10px; border: none; background: transparent; color: var(--text-muted);
+      font-size: 13px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent;
+    }
+    .drawer-tab.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--surface); }
+
+    .drawer-body { padding: 18px; overflow-y: auto; flex: 1; }
+    .drawer-body p { font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 14px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 5px; }
+    .field input, .field textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 14px; outline: none;
+    }
+    .field input:focus, .field textarea:focus { border-color: var(--accent); }
+    .field textarea { min-height: 70px; resize: vertical; }
+    .primary-btn {
+      width: 100%; padding: 11px; border: none; border-radius: 10px; font-weight: 700;
+      font-size: 14px; background: var(--success); color: #052e16; cursor: pointer;
+    }
+    .primary-btn:hover { filter: brightness(1.08); }
+    .upload-box {
+      border: 2px dashed var(--border); border-radius: 12px; padding: 18px; text-align: center;
+      background: var(--surface-2); cursor: pointer; margin-bottom: 14px; transition: border-color 0.15s;
+    }
+    .upload-box:hover { border-color: var(--accent); }
+    .upload-box strong { display: block; font-size: 13.5px; color: var(--accent); margin-bottom: 4px; }
+    .upload-box span { font-size: 12px; color: var(--text-muted); }
+
+    .doc-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .doc-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: var(--surface-2); border: 1px solid var(--border); padding: 9px 11px; border-radius: 10px;
+    }
+    .doc-info { min-width: 0; }
+    .doc-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .doc-meta { font-size: 11px; color: var(--text-muted); }
+    .del-btn {
+      background: rgba(248, 113, 113, 0.15); color: var(--danger); border: none;
+      padding: 5px 9px; border-radius: 7px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+
+    .drawer-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .sec-btn {
+      padding: 9px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .sec-btn:hover { background: var(--surface-hover); }
+    .sec-btn.full { grid-column: 1 / -1; }
+    .teach-msg { margin-top: 10px; font-size: 13px; min-height: 20px; font-weight: 500; }
+
+    .toast {
+      position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%) translateY(15px);
+      background: var(--text); color: var(--bg); padding: 8px 16px; border-radius: 20px;
+      font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: all 0.2s; z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes bounce { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+    @media (max-width: 600px) {
+      .btn-label { display: none; }
+      .msg-row { max-width: 93%; }
+      .starter-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .answer-title { font-weight: 700; font-size: 15px; }
+    .answer-sub { font-size: 12.5px; color: var(--text-muted); margin: 2px 0 8px; }
+    .answer-head { line-height: 1.55; }
+    .answer-more { margin-top: 8px; line-height: 1.55; }
+    .answer-more[hidden] { display: none; }
+    .more-toggle { background: none; border: 0; color: var(--accent); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; padding: 8px 0 0; }
+    .answer-quote { margin-top: 8px; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 6px; font-size: 13.5px; line-height: 1.5; }
+    .answer-note { margin-top: 8px; font-size: 12px; color: var(--text-muted); }
+    .mini-action.vote { filter: grayscale(1); opacity: 0.7; }
+    .mini-action.vote.on, .mini-action.vote:hover { filter: none; opacity: 1; }
+    .table-wrap { margin-top: 10px; overflow-x: auto; max-width: 100%; border: 1px solid var(--border); border-radius: 8px; }
+    .notice-table { border-collapse: collapse; font-size: 12px; min-width: 100%; }
+    .notice-table th, .notice-table td { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .notice-table th { background: var(--accent-soft); white-space: nowrap; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="avatar" aria-label="BCE Patna AI Logo">
+        <svg viewBox="0 0 32 32" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 5L3 11.5L16 18L29 11.5L16 5Z" fill="#ffffff" fill-opacity="0.96"/>
+          <path d="M8.5 14.8V20.2C8.5 22.3 11.9 24.2 16 24.2C20.1 24.2 23.5 22.3 23.5 20.2V14.8" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M27.5 12.5V19.5" stroke="#bae6fd" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="27.5" cy="21" r="1.8" fill="#4ade80"/>
+          <path d="M16 9.2L16.7 10.8L18.3 11.5L16.7 12.2L16 13.8L15.3 12.2L13.7 11.5L15.3 10.8L16 9.2Z" fill="#0284c7"/>
+        </svg>
+      </div>
+      <div class="brand-info">
+        <h1>BCE Patna Assistant</h1>
+        <div class="status-line">
+          <span class="dot"></span>
+          <span id="net-status">Online • Official Links Active</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button aria-label="Show/Hide ML Info" class="icon-btn" id="demo-toggle" onclick="toggleDemoMode()" title="Show/Hide ML Info">
+        <svg viewBox="0 0 24 24"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+        <span class="btn-label">ML Info</span>
+      </button>
+      <button aria-label="Upload PDF / Notes" class="icon-btn" onclick="openDrawer('docs')" title="Upload PDF / Notes">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span class="btn-label">PDFs</span>
+      </button>
+      <button aria-label="Teach & Retrain AI" class="icon-btn" onclick="openDrawer('train')" title="Teach & Retrain AI">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        <span class="btn-label">Train AI</span>
+      </button>
+      <button aria-label="Switch Light / Dark Mode" class="icon-btn" onclick="toggleTheme()" title="Switch Light / Dark Mode">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      </button>
+      <button aria-label="Start New Chat" class="icon-btn" onclick="clearChat()" title="Start New Chat">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="ml-bar">
+    <span class="ml-pill">Topics: <strong id="stat-intents">0</strong></span>
+    <span class="ml-pill">Faculty Profiles: <strong id="stat-faculty">0</strong></span>
+    <span class="ml-pill">Indexed PDFs: <strong id="stat-docs">0</strong></span>
+    <span class="ml-pill" title="Measured on the same questions the model learned from, so it is always high">Train acc: <strong id="stat-acc">0%</strong></span>
+    <span class="ml-pill" id="cv-pill" role="button" tabindex="0" style="cursor:pointer" onclick="runHeldOutTest()" title="Hides part of the questions, trains on the rest, then tests on the hidden ones">Test acc: <strong id="stat-cv">tap to measure</strong></span>
+    <span class="ml-pill">Trained: <strong id="stat-time">0ms</strong></span>
+  </div>
+
+  <div class="chat-wrap">
+    <div class="messages" id="messages" role="log" aria-live="polite" aria-label="Chat messages"></div>
+
+    <div class="composer-area">
+      <div class="quick-strip">
+        <button class="quick-pill" onclick="quickAsk('tell me full details about principal dr amrita sinha')">Principal Bio</button>
+        <button class="quick-pill" onclick="quickAsk('tell me about dr anil singh yadav')">Dr. Anil Yadav</button>
+        <button class="quick-pill" onclick="quickAsk('who is prof shahabuddin baqar')">Prof. Baqar</button>
+        <button class="quick-pill" onclick="quickAsk('latest notices nov 2026')">Latest Notices</button>
+        <button class="quick-pill" onclick="quickAsk('hostel fee structure')">Hostel Fees</button>
+        <button class="quick-pill" onclick="quickAsk('documents required for admission')">Admission Docs</button>
+        <button class="quick-pill" onclick="quickAsk('library timings')">Library</button>
+        <button class="quick-pill" onclick="quickAsk('placements and companies')">Placements</button>
+      </div>
+
+      <div class="input-box">
+        <input type="text" id="user-input" aria-label="Type your question" placeholder="Ask about any professor, BCE topic, or uploaded PDF..." autocomplete="off" />
+        <button aria-label="Speak your question" class="circle-btn mic-btn" id="mic-btn" onclick="toggleVoiceInput()" title="Speak your question">
+          <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>
+        </button>
+        <button aria-label="Send message" class="circle-btn send-btn" onclick="sendMessage()" title="Send message">
+          <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Drawer (PDF Reader + Train AI) -->
+  <div class="drawer-backdrop" id="backdrop" onclick="closeDrawer()"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="PDF reader and topic training">
+    <div class="drawer-head">
+      <h2>AI Brain &amp; PDF Reader</h2>
+      <button class="icon-btn" onclick="closeDrawer()">Close</button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button class="drawer-tab active" id="dtab-docs" onclick="switchDrawerTab('docs')">PDF &amp; File Reader</button>
+      <button class="drawer-tab" id="dtab-train" onclick="switchDrawerTab('train')">Train Topics</button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="tab-pane active" id="pane-docs">
+        <p>Upload any downloaded BCE Patna <strong>PDF</strong> (Placement Brochure, Syllabus, Notice) or <strong>.txt</strong> file. The chatbot reads every page locally and answers questions directly from inside the file.</p>
+
+        <div class="upload-box" onclick="document.getElementById('doc-upload').click()">
+          <strong>+ Upload PDF or TXT File</strong>
+          <span>Extracts text page-by-page locally on your device</span>
+        </div>
+        <input type="file" id="doc-upload" accept=".pdf,.txt,.md,.csv" style="display:none" onchange="handleDocUpload(event)" />
+
+        <div class="field">
+          <label>Or paste a notice link (works only if the website allows it)</label>
+          <input type="text" id="doc-url" placeholder="https://bcebakhtiyarpur.ac.in/wp-content/uploads/...pdf" />
+        </div>
+        <button class="sec-btn full" onclick="fetchNoticeFromUrl()" style="margin-bottom:12px">Fetch &amp; explain link</button>
+
+        <div class="field">
+          <label>Or Paste Text from a Scanned Notice / PDF</label>
+          <input type="text" id="paste-title" placeholder="Document Title (e.g., Hostel Notice Nov 2026)" style="margin-bottom:8px" />
+          <textarea id="paste-body" placeholder="Paste text copied from a notice or PDF here so the AI can search inside it..."></textarea>
+        </div>
+        <button class="primary-btn" onclick="addPastedDoc()">Index Pasted Document</button>
+        <div class="teach-msg" id="doc-status" role="status"></div>
+
+        <div class="field" style="margin-top:14px">
+          <label>Live data from the college website</label>
+          <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:12px;color:var(--text-muted)">
+            <input type="checkbox" id="relay-toggle" onchange="toggleRelay(this.checked)" style="margin-top:2px" />
+            <span>Allow a free public relay service to fetch PDFs the website blocks. It is a third party, so always check the result against the original notice.</span>
+          </label>
+        </div>
+        <button class="sec-btn full" onclick="runLiveCheck()">Check live connection</button>
+        <div class="teach-msg" id="live-status" role="status"></div>
+
+        <div class="doc-list" id="doc-list"></div>
+      </div>
+
+      <div class="tab-pane" id="pane-train">
+        <p>Add new Q&amp;A topics and optional official links. Your ensemble ML model retrains from scratch in milliseconds.</p>
+
+        <div class="field">
+          <label>Topic Title</label>
+          <input type="text" id="title-input" placeholder="e.g., College Dress Code" />
+        </div>
+        <div class="field">
+          <label>Example Questions (separate with commas)</label>
+          <textarea id="patterns-input" placeholder="e.g., college uniform, dress code kya hai"></textarea>
+        </div>
+        <div class="field">
+          <label>Bot's Answer</label>
+          <textarea id="response-input" placeholder="e.g., Follow department guidelines for lab coats during practicals."></textarea>
+        </div>
+        <div class="field">
+          <label>Official Webpage or PDF Link (Optional)</label>
+          <input type="url" id="link-url-input" placeholder="https://bcebakhtiyarpur.ac.in/..." />
+        </div>
+        <div class="field">
+          <label>Link Button Label (Optional)</label>
+          <input type="text" id="link-label-input" placeholder="e.g., Open Official Notice" />
+        </div>
+        <button class="primary-btn" onclick="teachBot()">Save &amp; Retrain Model Now</button>
+
+        <div class="drawer-tools">
+          <button class="sec-btn" onclick="downloadDataset()">Export JSON</button>
+          <button class="sec-btn" onclick="document.getElementById('import-file').click()">Import JSON</button>
+          <button class="sec-btn full" onclick="downloadFeedback()">Download questions the bot missed (<span id="miss-count">0</span>)</button>
+          <button class="sec-btn full" onclick="resetDataset()">Reset to Default Topics</button>
+        </div>
+        <input type="file" id="import-file" accept=".json" style="display:none" onchange="importDataset(event)" />
+        <div class="teach-msg" id="teach-status" role="status"></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Links Part 2 (data.js) and Part 3 (engine.js) from the same folder -->
+  <script src="data.js"></script>
+  <script src="notice.js"></script>
+  <script src="live.js"></script>
+  <script src="engine.js"></script>
+</body>
+</html>
